@@ -38,14 +38,6 @@ Les corrections passent par les **Issues** de ce dépôt (onglet *Issues*, puis 
 Le site propose un lien « Signaler une erreur » sur chaque matinée, qui ouvre le
 formulaire avec la date déjà remplie.
 
-## Mettre à jour les données
-
-Les données du site (`data/matinees.js`) sont générées à partir du classeur de travail :
-
-```
-python outils/build_site_data.py <classeur.xlsm> .
-```
-
 ## Adresse du site
 
 https://d7050-lab.github.io/matinees-experts/
