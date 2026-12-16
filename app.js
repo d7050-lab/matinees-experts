@@ -58,8 +58,17 @@ function dessinerAnnees() {
     const b = ev.target.closest("button");
     if (!b) return;
     $("#q").value = "";
-    choisirAnnee(b.dataset.a);
+    const a = b.dataset.a;
+    // le panneau suit l'année choisie, sauf si une matinée est en cours d'écoute
+    if (enEcoute() || (matineeCourante && matineeCourante.date.startsWith(a))) {
+      choisirAnnee(a);
+    } else {
+      ouvrir(D.matinees.find((m) => m.date.startsWith(a)).date, false, false);
+    }
   };
+}
+function enEcoute() {
+  return indexLecture >= 0 && !audio.paused;
 }
 function choisirAnnee(a) {
   anneeCourante = a;
@@ -222,7 +231,11 @@ function dessinerIlYa(n) {
     <div><div class="lib">Ce samedi, il y a <select id="n" aria-label="Nombre d'années">${opts}</select></div>
     <strong>${m ? dateLongue(m.date) : "pas de matinée à cette date"}</strong></div>
     ${m ? `<button type="button" class="btn" id="ilya-go">Écouter</button>` : ""}`;
-  $("#n").onchange = (ev) => dessinerIlYa(Number(ev.target.value));
+  $("#n").onchange = (ev) => {
+    const choisie = dessinerIlYa(Number(ev.target.value));
+    // le panneau affiche la matinée suggérée, sans couper une écoute en cours
+    if (choisie && !enEcoute()) { $("#q").value = ""; ouvrir(choisie.date, false, false); }
+  };
   if (m) $("#ilya-go").onclick = () => ouvrir(m.date, true);
   return m;
 }
