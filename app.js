@@ -159,7 +159,7 @@ function dessinerLecteur() {
         <div class="h">${heure(e.h)} · Votre ${e.e}</div>
         ${e.s ? `<div class="s">${echapper(e.s)}</div>` : ""}
         <div class="x">${echapper(e.x)}</div>
-        <div class="ext">${sp ? `<a href="https://open.spotify.com/show/${sp}" target="_blank" rel="noopener">Aussi sur Spotify</a>` : ""}<a href="${url(e)}" target="_blank" rel="noopener">MP3</a></div>
+        <div class="ext">${sp ? `<a href="https://open.spotify.com/show/${sp}" target="_blank" rel="noopener">Aussi sur Spotify</a>` : ""}<a href="${url(e)}" target="_blank" rel="noopener" title="Fichier officiel de la radio">Source</a></div>
       </div>
       <span class="duree">${duree(e.d)}</span>
     </li>`;
