@@ -15,6 +15,7 @@ const annees = [...new Set(D.matinees.map((m) => m.date.slice(0, 4)))];
 
 let anneeCourante = null;
 let matineeCourante = null;
+let enLecture = null;
 let indexLecture = -1;
 
 // ---------- utilitaires ----------
@@ -59,16 +60,10 @@ function dessinerAnnees() {
     if (!b) return;
     $("#q").value = "";
     const a = b.dataset.a;
-    // le panneau suit l'année choisie, sauf si une matinée est en cours d'écoute
-    if (enEcoute() || (matineeCourante && matineeCourante.date.startsWith(a))) {
-      choisirAnnee(a);
-    } else {
-      ouvrir(D.matinees.find((m) => m.date.startsWith(a)).date, false, false);
-    }
+    // le panneau suit l'année choisie (l'écoute en cours continue)
+    if (matineeCourante && matineeCourante.date.startsWith(a)) choisirAnnee(a);
+    else ouvrir(D.matinees.find((m) => m.date.startsWith(a)).date, false, false);
   };
-}
-function enEcoute() {
-  return indexLecture >= 0 && !audio.paused;
 }
 function choisirAnnee(a) {
   anneeCourante = a;
@@ -132,18 +127,20 @@ function rechercher(q) {
 $("#q").addEventListener("input", (ev) => rechercher(ev.target.value.trim()));
 
 // ---------- lecteur ----------
+// matineeCourante : celle affichée dans le panneau.
+// enLecture / indexLecture : celle qu'on écoute (peut être différente :
+// on peut parcourir le calendrier sans couper le son).
 function ouvrir(date, lancer = false, clic = true) {
   const m = parDate.get(date);
   if (!m) return;
   matineeCourante = m;
-  indexLecture = -1;
-  audio.pause();
   if (history.replaceState) history.replaceState(null, "", `#${date}`);
   if (date.slice(0, 4) !== anneeCourante && !$("#q").value) choisirAnnee(date.slice(0, 4));
   else document.querySelectorAll(".samedi").forEach((b) =>
     b.setAttribute("aria-current", String(b.dataset.d === date)));
   dessinerLecteur();
-  if (lancer) jouer(0);
+  dessinerBarre();
+  if (lancer) jouer(0, m);
   if (clic && window.matchMedia("(max-width: 860px)").matches) {
     $("#lecteur").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -151,10 +148,12 @@ function ouvrir(date, lancer = false, clic = true) {
 
 function dessinerLecteur() {
   const m = matineeCourante;
+  const ici = enLecture === m;
+  const idx = ici ? indexLecture : -1;
   const total = m.eps.reduce((s, e) => s + e.d, 0);
   const tranches = m.eps.map((e, i) => {
     const sp = surSpotify(e, m.date);
-    return `<li class="tranche${i === indexLecture ? " joue" : ""}" data-i="${i}">
+    return `<li class="tranche${i === idx ? " joue" : ""}" data-i="${i}">
       <span class="barre ${e.e}"></span>
       <div>
         <div class="h">${heure(e.h)} · Votre ${e.e}</div>
@@ -172,39 +171,59 @@ function dessinerLecteur() {
     <h2>${dateLongue(m.date)}</h2>
     <p class="sous">${m.eps.length} tranche${m.eps.length > 1 ? "s" : ""} · ${duree(total)}</p>
     <div class="actions">
-      <button type="button" class="btn" id="tout">${indexLecture >= 0 && !audio.paused ? "Pause" : "Écouter la matinée"}</button>
+      <button type="button" class="btn" id="tout">${libelleTout()}</button>
       <a class="btn leger" href="${lienSignaler(`Correction : ${m.date}`)}" target="_blank" rel="noopener">Signaler une erreur</a>
     </div>
     <ol class="tranches">${tranches}</ol>
-    ${manque}
-    <div class="barre-lecture" id="zone-audio"></div>`;
+    ${manque}`;
   $("#tout").onclick = () => {
-    if (indexLecture < 0) jouer(0);
+    if (enLecture !== matineeCourante) jouer(0, matineeCourante);
     else if (audio.paused) audio.play();
     else audio.pause();
   };
   $("#lecteur .tranches").onclick = (ev) => {
     if (ev.target.closest("a")) return;
     const li = ev.target.closest("[data-i]");
-    if (li) jouer(Number(li.dataset.i));
+    if (li) jouer(Number(li.dataset.i), matineeCourante);
   };
-  if (indexLecture >= 0) {
-    audio.controls = true;
-    $("#zone-audio").appendChild(audio);
-  }
 }
 
-function jouer(i) {
-  const m = matineeCourante;
-  if (!m || i >= m.eps.length) { indexLecture = -1; dessinerLecteur(); return; }
+function libelleTout() {
+  if (enLecture !== matineeCourante) return "Écouter la matinée";
+  return audio.paused ? "Reprendre" : "Pause";
+}
+
+// Barre d'écoute en bas de page : l'élément audio n'en bouge jamais,
+// donc la lecture continue pendant qu'on parcourt le calendrier.
+function dessinerBarre() {
+  const barre = $("#barre-ecoute");
+  if (!enLecture) { barre.hidden = true; document.body.classList.remove("avec-barre"); return; }
+  const e = enLecture.eps[indexLecture];
+  $("#barre-quoi").textContent =
+    `${dateLongue(enLecture.date)} · ${heure(e.h)} · Votre ${e.e}`;
+  $("#barre-revenir").hidden = enLecture === matineeCourante;
+  barre.hidden = false;
+  document.body.classList.add("avec-barre");
+}
+$("#barre-revenir").onclick = () => { if (enLecture) ouvrir(enLecture.date, false, false); };
+
+function jouer(i, m) {
+  if (!m || i >= m.eps.length) {
+    enLecture = null; indexLecture = -1;
+    dessinerBarre(); if (matineeCourante) dessinerLecteur();
+    return;
+  }
+  enLecture = m;
   indexLecture = i;
   audio.src = url(m.eps[i]);
   audio.play().catch(() => {});
+  dessinerBarre();
   dessinerLecteur();
 }
-audio.addEventListener("ended", () => jouer(indexLecture + 1));
-audio.addEventListener("play", () => { const b = $("#tout"); if (b) b.textContent = "Pause"; });
-audio.addEventListener("pause", () => { const b = $("#tout"); if (b) b.textContent = "Reprendre"; });
+audio.addEventListener("ended", () => jouer(indexLecture + 1, enLecture));
+const majBouton = () => { const b = $("#tout"); if (b) b.textContent = libelleTout(); };
+audio.addEventListener("play", majBouton);
+audio.addEventListener("pause", majBouton);
 
 // ---------- « il y a N ans » ----------
 function plusProche(cible) {
@@ -233,8 +252,8 @@ function dessinerIlYa(n) {
     ${m ? `<button type="button" class="btn" id="ilya-go">Écouter</button>` : ""}`;
   $("#n").onchange = (ev) => {
     const choisie = dessinerIlYa(Number(ev.target.value));
-    // le panneau affiche la matinée suggérée, sans couper une écoute en cours
-    if (choisie && !enEcoute()) { $("#q").value = ""; ouvrir(choisie.date, false, false); }
+    // le panneau affiche la matinée suggérée (l'écoute en cours continue)
+    if (choisie) { $("#q").value = ""; ouvrir(choisie.date, false, false); }
   };
   if (m) $("#ilya-go").onclick = () => ouvrir(m.date, true);
   return m;

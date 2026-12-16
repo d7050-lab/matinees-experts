@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Les matinées des experts : archive d'écoute 2008-2021</title>
 <meta name="description" content="Réécouter les samedis matin des experts (Votre Jardin, Votre Maison, Votre Forme) dans l'ordre de diffusion. Archive non officielle : l'audio est lu depuis les serveurs de la radio.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="entete">
@@ -44,8 +44,17 @@
   </div>
 </footer>
 
-<audio id="audio" preload="none"></audio>
-<script src="data/matinees.js"></script>
-<script src="app.js"></script>
+<div id="barre-ecoute" class="barre-ecoute" hidden>
+  <div class="wrap barre-contenu">
+    <div class="barre-info">
+      <span class="barre-lib">En écoute</span>
+      <span id="barre-quoi"></span>
+    </div>
+    <button type="button" class="btn leger" id="barre-revenir">Revenir à cette matinée</button>
+    <audio id="audio" preload="none" controls></audio>
+  </div>
+</div>
+<script src="data/matinees.js?v=1"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
