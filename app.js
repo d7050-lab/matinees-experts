@@ -141,9 +141,8 @@ function ouvrir(date, lancer = false, clic = true) {
   dessinerLecteur();
   dessinerBarre();
   if (lancer) jouer(0, m);
-  if (clic && window.matchMedia("(max-width: 860px)").matches) {
-    $("#lecteur").scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  // sur téléphone, la matinée s'ouvre en plein écran par-dessus le calendrier
+  if (clic && surTelephone()) ouvrirFeuille();
 }
 
 function dessinerLecteur() {
@@ -168,6 +167,7 @@ function dessinerLecteur() {
   const manque = m.eps.length < attendu
     ? `<p class="manque">Il manque ${attendu - m.eps.length} tranche(s) ce samedi-là. Vous les avez ? <a href="${lienSignaler(`Tranche manquante : ${m.date}`)}" target="_blank" rel="noopener">Signalez-le</a>.</p>` : "";
   $("#lecteur").innerHTML = `
+    <button type="button" class="fermer" id="fermer">← Calendrier</button>
     <h2>${dateLongue(m.date)}</h2>
     <p class="sous">${m.eps.length} tranche${m.eps.length > 1 ? "s" : ""} · ${duree(total)}</p>
     <div class="actions">
@@ -176,6 +176,7 @@ function dessinerLecteur() {
     </div>
     <ol class="tranches">${tranches}</ol>
     ${manque}`;
+  $("#fermer").onclick = fermerFeuille;
   $("#tout").onclick = () => {
     if (enLecture !== matineeCourante) jouer(0, matineeCourante);
     else if (audio.paused) audio.play();
@@ -201,11 +202,32 @@ function dessinerBarre() {
   const e = enLecture.eps[indexLecture];
   $("#barre-quoi").textContent =
     `${dateLongue(enLecture.date)} · ${heure(e.h)} · Votre ${e.e}`;
-  $("#barre-revenir").hidden = enLecture === matineeCourante;
+  const visible = enLecture === matineeCourante &&
+    (!surTelephone() || document.body.classList.contains("feuille-ouverte"));
+  $("#barre-revenir").hidden = visible;
   barre.hidden = false;
   document.body.classList.add("avec-barre");
 }
-$("#barre-revenir").onclick = () => { if (enLecture) ouvrir(enLecture.date, false, false); };
+$("#barre-revenir").onclick = () => { if (enLecture) ouvrir(enLecture.date); };
+
+// ---------- feuille plein écran (téléphone) ----------
+function surTelephone() {
+  return window.matchMedia("(max-width: 860px)").matches;
+}
+function ouvrirFeuille() {
+  document.body.classList.add("feuille-ouverte");
+  $("#lecteur").scrollTop = 0;
+  dessinerBarre();
+}
+function fermerFeuille() {
+  document.body.classList.remove("feuille-ouverte");
+  dessinerBarre();
+  // ramène le samedi choisi en vue dans le calendrier
+  const b = document.querySelector('.samedi[aria-current="true"]');
+  if (b) b.scrollIntoView({ block: "center" });
+}
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") fermerFeuille(); });
+window.addEventListener("resize", dessinerBarre);
 
 function jouer(i, m) {
   if (!m || i >= m.eps.length) {
