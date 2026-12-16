@@ -1,0 +1,31 @@
+name: Signaler une erreur
+description: Épisode mal daté, mauvaise tranche horaire, mauvais titre ou lien cassé
+title: "Correction : AAAA-MM-JJ"
+labels: [correction]
+body:
+  - type: input
+    id: date
+    attributes:
+      label: Date du samedi sur le site
+      placeholder: "2012-06-23"
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type de problème
+      options:
+        - Épisode mal daté (diffusé un autre samedi)
+        - Mauvaise tranche horaire
+        - Titre ou experts incorrects
+        - Lien cassé (l'épisode ne se lit plus)
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: Ce qui est faux, et ce qui serait juste
+      description: Si vous connaissez la bonne date ou la bonne heure, indiquez comment vous le savez (titre de l'épisode, souvenir d'écoute, autre source).
+    validations:
+      required: true

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les matinées des experts : archive d'écoute 2008-2021</title>
+<meta name="description" content="Réécouter les samedis matin des experts (Votre Jardin, Votre Maison, Votre Forme) dans l'ordre de diffusion. Archive non officielle : l'audio est lu depuis les serveurs de la radio.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="entete">
+  <div class="wrap">
+    <p class="surtitre">Archive d'écoute non officielle</p>
+    <h1>Les matinées des experts</h1>
+    <p class="chapo">Les samedis matin <strong>Votre Jardin</strong>, <strong>Votre Maison</strong> et <strong>Votre Forme</strong>, de 2008 à 2021, remis dans l'ordre de diffusion de 6h à 10h. Choisissez un samedi, la matinée s'enchaîne.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="ilya" class="ilya" aria-live="polite"></section>
+
+  <section class="outils" aria-label="Recherche et années">
+    <label class="recherche">
+      <span class="sr">Rechercher</span>
+      <input id="q" type="search" placeholder="Rechercher un sujet, un expert, une date (ex. « rosiers », « Pessey », « 2012-06 »)" autocomplete="off">
+    </label>
+    <nav id="annees" class="annees" aria-label="Années"></nav>
+  </section>
+
+  <div class="grille">
+    <section id="calendrier" class="calendrier" aria-label="Samedis"></section>
+
+    <aside id="lecteur" class="lecteur" aria-label="Matinée sélectionnée">
+      <p class="vide">Choisissez un samedi dans le calendrier.</p>
+    </aside>
+  </div>
+</main>
+
+<footer class="pied">
+  <div class="wrap">
+    <p><strong>Ce site n'est pas affilié à la radio.</strong> Il ne contient que des dates, des titres et des liens : l'audio est lu directement depuis les serveurs officiels de la radio, qui en conserve tous les droits.</p>
+    <p>Un épisode mal daté, un lien cassé, un épisode manquant ? <a id="lien-issues" href="#">Signalez-le sur GitHub</a>.</p>
+    <p class="legende"><span class="pastille Jardin"></span> Jardin <span class="pastille Maison"></span> Maison <span class="pastille Forme"></span> Forme</p>
+  </div>
+</footer>
+
+<audio id="audio" preload="none"></audio>
+<script src="data/matinees.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

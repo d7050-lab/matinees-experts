@@ -1,0 +1,26 @@
+name: Tranche manquante
+description: Il manque une heure à un samedi
+title: "Tranche manquante : AAAA-MM-JJ"
+labels: [manquant]
+body:
+  - type: input
+    id: date
+    attributes:
+      label: Date du samedi
+      placeholder: "2010-10-09"
+    validations:
+      required: true
+  - type: input
+    id: tranche
+    attributes:
+      label: Tranche et émission manquantes
+      placeholder: "8h-9h, Votre Maison"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Où l'avez-vous trouvée ?
+      description: Un lien vers la page ou l'épisode publié par la radio elle-même (site, flux RSS, Spotify). Ne déposez pas de fichier audio ici, seulement un lien officiel.
+    validations:
+      required: true
