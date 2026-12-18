@@ -6,7 +6,7 @@ dans l'ordre de diffusion, de 6h à 10h.
 La radio publie ces émissions en épisodes séparés, d'une heure chacun. Ce projet les
 remet dans l'ordre pour retrouver la matinée telle qu'elle passait à l'antenne.
 
-- **638 matinées**, de janvier 2008 à janvier 2021
+- **636 matinées**, de janvier 2008 à janvier 2021
 - **2 244 tranches horaires**, avec la date, l'heure, l'émission, les experts et le sujet
 
 ## Ce que contient ce dépôt et ce qu'il ne contient pas
