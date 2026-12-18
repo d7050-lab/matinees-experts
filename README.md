@@ -32,7 +32,8 @@ est comptée pour la radio. Tous les droits sur les émissions appartiennent à 
 Les corrections passent par les **Issues** de ce dépôt (onglet *Issues*, puis *New issue*) :
 
 - **Épisode mal daté** : un épisode a parfois été publié quelques jours après sa diffusion.
-- **Lien cassé** : l'épisode ne se lit plus.
+- **Lien cassé** : l'épisode ne se lit plus. Les liens sont aussi vérifiés
+  automatiquement chaque mois.
 - **Tranche manquante** : il manque une heure à un samedi.
 
 Le site propose un lien « Signaler une erreur » sur chaque matinée, qui ouvre le
